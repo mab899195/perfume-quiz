@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Find Your Scent — The Perfume Bar Dubai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #0D0D0D;
+      --gold:   #C4922A;
+      --gold-l: #E8B84B;
+      --cream:  #F5F0E8;
+      --card:   #1A160F;
+      --muted:  #8A7A68;
+      --border: #2E2519;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding: 48px 0 40px;
+      animation: fadeIn 0.25s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Progress dots */
+    .progress {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.3s ease;
+    }
+    .dot.filled  { background: var(--gold); }
+    .dot.current { background: var(--gold-l); }
+
+    /* Typography */
+    .brand {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: block; width: 100%;
+      padding: 16px 24px;
+      background: var(--gold);
+      color: #0D0D0D;
+      border: none; border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--gold-l); }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-ghost {
+      display: block; width: 100%;
+      padding: 14px 24px;
+      background: transparent; border: none;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 10px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-ghost:hover { color: var(--cream); }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 28px;
+    }
+    .back-btn:hover { color: var(--cream); }
+
+    /* MCQ options */
+    .options {
+      display: flex; flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      margin-bottom: 20px;
+    }
+    .option {
+      display: flex; flex-direction: column;
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .option:hover  { border-color: var(--gold); background: #201910; }
+    .option:active { background: #2a1f0e; }
+    .option-label { font-size: 1rem; font-weight: 500; color: var(--cream); }
+    .option-sub   { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    /* Result cards */
+    .result-cards {
+      display: flex; flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .result-card-num {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+    .result-card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+    .result-card-tagline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    .notes-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(196,146,42,0.10);
+      border: 1px solid rgba(196,146,42,0.28);
+      border-radius: 100px;
+      font-size: 0.7rem;
+      color: var(--gold);
+    }
+    .occasion-hint {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Email form */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 0.78rem; color: var(--muted);
+      margin-bottom: 6px; letter-spacing: 0.05em;
+    }
+    .form-input {
+      display: block; width: 100%;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-input:focus { border-color: var(--gold); }
+    .form-input::placeholder { color: var(--muted); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    /* Splash / Thank you */
+    .centered-content {
+      flex: 1;
+      display: flex; flex-direction: column;
+      justify-content: center;
+    }
+    .hero-mark {
+      font-size: 2.8rem;
+      color: var(--gold);
+      margin-bottom: 28px;
+      user-select: none;
+    }
+    .cta-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .cta-text strong { color: var(--cream); }
+
+    #screen-thankyou .centered-content { text-align: center; }
+    #screen-thankyou .hero-mark { display: block; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SPLASH -->
+  <div id="screen-splash" class="screen active">
+    <div class="centered-content">
+      <div class="hero-mark">✦</div>
+      <p class="brand">The Perfume Bar Dubai</p>
+      <h1>Find Your Perfect Scent</h1>
+      <p class="subtitle">Answer 4 quick questions and we'll match you to 2–3 fragrances from our collection — all Extrait de Parfum.</p>
+      <button class="btn-primary" onclick="startQuiz()">Begin</button>
+    </div>
+  </div>
+
+  <!-- Q1: Who is this for? -->
+  <div id="screen-q1" class="screen">
+    <div class="progress" id="progress-q1"></div>
+    <h2>Who is this fragrance for?</h2>
+    <p class="subtitle">We'll tailor the recommendations just for you.</p>
+    <div class="options">
+      <button class="option" onclick="answer('gender','W')">
+        <span class="option-label">For me — I'm a woman</span>
+      </button>
+      <button class="option" onclick="answer('gender','M')">
+        <span class="option-label">For me — I'm a man</span>
+      </button>
+      <button class="option" onclick="answer('gender','G')">
+        <span class="option-label">Buying as a gift</span>
+        <span class="option-sub">I'll choose for someone special</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Q2: Scent family -->
+  <div id="screen-q2" class="screen">
+    <div class="progress" id="progress-q2"></div>
+    <button class="back-btn" onclick="goBack(2)">&#8592; Back</button>
+    <h2 id="q2-heading">What scent world speaks to you?</h2>
+    <p class="subtitle">Trust your instinct — go with what draws you in.</p>
+    <div class="options">
+      <button class="option" onclick="answer('family','R')">
+        <span class="option-label">Rich &amp; Smoky</span>
+        <span class="option-sub">Oud, amber, incense, leather</span>
+      </button>
+      <button class="option" onclick="answer('family','F')">
+        <span class="option-label">Fresh &amp; Clean</span>
+        <span class="option-sub">Citrus, green, bergamot</span>
+      </button>
+      <button class="option" onclick="answer('family','FL')">
+        <span class="option-label">Floral &amp; Romantic</span>
+        <span class="option-sub">Rose, jasmine, gardenia</span>
+      </button>
+      <button class="option" onclick="answer('family','S')">
+        <span class="option-label">Sweet &amp; Warm</span>
+        <span class="option-sub">Vanilla, caramel, chocolate</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Q3: Intensity -->
+  <div id="screen-q3" class="screen">
+    <div class="progress" id="progress-q3"></div>
+    <button class="back-btn" onclick="goBack(3)">&#8592; Back</button>
+    <h2>How bold do you like your fragrance?</h2>
+    <p class="subtitle">There's no wrong answer — it's all about your mood.</p>
+    <div class="options">
+      <button class="option" onclick="answer('intensity','Su')">
+        <span class="option-label">Subtle</span>
+        <span class="option-sub">Soft and close to the skin — your secret</span>
+      </button>
+      <button class="option" onclick="answer('intensity','Bo')">
+        <span class="option-label">Statement</span>
+        <span class="option-sub">Noticeable — people remember you walked in</span>
+      </button>
+      <button class="option" onclick="answer('intensity','Ba')">
+        <span class="option-label">Balanced</span>
+        <span class="option-sub">Versatile — works anywhere, anytime</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Q4: Occasion -->
+  <div id="screen-q4" class="screen">
+    <div class="progress" id="progress-q4"></div>
+    <button class="back-btn" onclick="goBack(4)">&#8592; Back</button>
+    <h2>When will you wear it most?</h2>
+    <p class="subtitle">This helps us fine-tune your matches.</p>
+    <div class="options">
+      <button class="option" onclick="answer('occasion','D')">
+        <span class="option-label">Daytime &amp; everyday</span>
+        <span class="option-sub">Work, errands, casual outings</span>
+      </button>
+      <button class="option" onclick="answer('occasion','E')">
+        <span class="option-label">Evenings &amp; special occasions</span>
+        <span class="option-sub">Dinners, events, nights out</span>
+      </button>
+      <button class="option" onclick="answer('occasion','B')">
+        <span class="option-label">Both — I want something versatile</span>
+        <span class="option-sub">Day to night, no restrictions</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-result" class="screen">
+    <p class="brand">Your Scent Profile</p>
+    <h2 id="result-heading">Your top matches</h2>
+    <p class="subtitle" id="result-subtitle">Come find these at our booth — we'd love you to try them.</p>
+    <div class="result-cards" id="result-cards"></div>
+    <hr class="divider">
+    <p class="cta-text"><strong>Come find us at the booth</strong><br>Try your matches and take one home today.<br>All fragrances are Extrait de Parfum — from $52.</p>
+    <button class="btn-primary" onclick="showEmailCapture()">Save My Scent Profile</button>
+    <button class="btn-ghost" onclick="restartQuiz()">Start over</button>
+  </div>
+
+  <!-- EMAIL CAPTURE -->
+  <div id="screen-email" class="screen">
+    <p class="brand">Stay Connected</p>
+    <h2>Save your profile</h2>
+    <p class="subtitle">We'll send you your matches and be the first to tell you about new arrivals and LA events.</p>
+    <form id="email-form" onsubmit="handleSubmit(event)">
+      <div class="form-group">
+        <label class="form-label" for="input-name">Your name</label>
+        <input class="form-input" type="text" id="input-name" placeholder="e.g. Sarah" autocomplete="given-name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-email">Email address</label>
+        <input class="form-input" type="email" id="input-email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <button type="submit" class="btn-primary" id="submit-btn">Send Me My Matches</button>
+      <button type="button" class="btn-ghost" onclick="showScreen('screen-result')">Skip for now</button>
+    </form>
+  </div>
+
+  <!-- THANK YOU -->
+  <div id="screen-thankyou" class="screen">
+    <div class="centered-content">
+      <span class="hero-mark">✦</span>
+      <p class="brand">The Perfume Bar Dubai</p>
+      <h2>You're all set</h2>
+      <p class="subtitle">Your scent profile has been saved. Come find us at the booth — your matches are waiting.</p>
+      <br>
+      <p class="cta-text">We're excited to help you find your perfect fragrance.</p>
+      <button class="btn-ghost" onclick="restartQuiz()">Take the quiz again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// SETUP: Paste your Google Apps Script deployment URL here
+// (Extensions → Apps Script → Deploy → New deployment → Web app → copy URL)
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzUEvoxxrbng1TPP_IBR5E9h148iW9eWIp_8mcLfvy5-zPWGoZ_69YYcKwov8DOJu_Bdw/exec';
+
+const state = { gender: null, family: null, intensity: null, occasion: null, matches: [] };
+
+const recommendations = {
+  W: {
+    R: {
+      Su: ['Nour Arabesk', 'Rose Arabesk', 'Love Elixir'],
+      Bo: ['Amber Arabesk', 'Saffron Arabesk', 'Orientalys Amber'],
+      Ba: ['Rose Arabesk', 'Wild Love', 'Exki Cashmere']
+    },
+    F: {
+      Su: ['Sky Lounge', 'Wild Blend', 'Exki Vert'],
+      Bo: ['Cosmopolitan', 'Bulfrug', 'Mile High Club'],
+      Ba: ['Wild Blend', 'Cosmopolitan', 'Sky Lounge']
+    },
+    FL: {
+      Su: ['Eau de Musk', 'Exki Flower', 'Exki Peony'],
+      Bo: ['Blooming Night', 'Forever Blooming', 'Simply Love'],
+      Ba: ['Simply Chic', 'Wild Love', 'Blooming Gardenia']
+    },
+    S: {
+      Su: ['Cherry Sorbet', 'Mango Sorbet', 'Neige Sorbet'],
+      Bo: ['Kiss Me Rouge', 'Sweetheart', 'Sensational'],
+      Ba: ['Kiss Me Noir', 'Sensational', 'Royal Musk']
+    }
+  },
+  M: {
+    R: {
+      Su: ['Leather Arabesk', 'Amber Arabesk', 'Intense Blend'],
+      Bo: ['Oud Arabesk', 'Sahara Arabesk', 'Orientalys Oud'],
+      Ba: ['Tobacco Arabesk', 'Royal Amber', 'Orientalys Leather']
+    },
+    F: {
+      Su: ['Best Cup', 'Sport Champion', 'Sky Lounge'],
+      Bo: ['Mile High Club', 'Victory Cup', 'Maestro Cup'],
+      Ba: ['Blue Club', 'Maestro Cup', 'Wild Blend']
+    },
+    FL: {
+      Su: ['Exki Santal', 'Intense Blend', 'Exki Amber'],
+      Bo: ['Intense Blend', 'Royal Amber', 'Cosmopolitan'],
+      Ba: ['Exki Santal', 'Exki Amber', 'Intense Blend']
+    },
+    S: {
+      Su: ['Gentle Club', 'Orientalys Vanilla', 'Home Fashioned'],
+      Bo: ['Orientalys Tabac', 'Exki Tabac', 'Tobacco Arabesk'],
+      Ba: ['Orientalys Vanilla', 'Gentle Club', 'Home Fashioned']
+    }
+  },
+  G: {
+    R:  ['Rose Arabesk', 'Amber Arabesk', 'Saffron Arabesk'],
+    F:  ['Wild Blend', 'Cosmopolitan', 'Sky Lounge'],
+    FL: ['Simply Love', 'Forever Blooming', 'Exki Cashmere'],
+    S:  ['Sensational', 'Kiss Me Rouge', 'Royal Musk']
+  }
+};
+
+const products = {
+  'Nour Arabesk':       { notes: 'Chamomile, Leather, Apricot, Incense',              tagline: 'Soft mystery with a smoky soul.' },
+  'Rose Arabesk':       { notes: 'Rose, Musk, Amber, Clove',                          tagline: 'Timeless rose, wrapped in gold.' },
+  'Love Elixir':        { notes: 'Rose, Cashmere, Velvet, Wood',                      tagline: 'Romantic and velvety — a true signature.' },
+  'Amber Arabesk':      { notes: 'Amber, Oud, Incense, Rose, Saffron',                tagline: 'Golden, smoky, and utterly captivating.' },
+  'Saffron Arabesk':    { notes: 'Saffron, Rose, Oud, Amber, Musk',                  tagline: 'A whisper of saffron over deep amber.' },
+  'Orientalys Amber':   { notes: 'Amber, Black Musk, Costus',                         tagline: 'Bold, dark, and hypnotic.' },
+  'Wild Love':          { notes: 'Apricot, Patchouli, Gardenia, Powder, Moss, Musk',  tagline: 'Soft, wild, and effortlessly romantic.' },
+  'Exki Cashmere':      { notes: 'Cashmere, Rose, Orange, Patchouli, Moss',           tagline: 'Like wearing your favourite cashmere.' },
+  'Sky Lounge':         { notes: 'Citrus, Bergamot, Petitgrain, Cassis',              tagline: 'Crisp and elevated, like a perfect day.' },
+  'Wild Blend':         { notes: 'Bergamot, Lavender, Amber, Patchouli',              tagline: 'A signature blend that works anywhere.' },
+  'Exki Vert':          { notes: 'Sage, Vetiver, Spices, Moss',                       tagline: 'Green, earthy, and quietly powerful.' },
+  'Cosmopolitan':       { notes: 'Bergamot, Patchouli, Rose, Peach, Vanilla',         tagline: 'Fresh to floral — endlessly versatile.' },
+  'Bulfrug':            { notes: 'Grapefruit, Violet, Patchouli, Calone',             tagline: 'Aquatic and vibrant, with hidden depth.' },
+  'Mile High Club':     { notes: 'Bergamot, Patchouli, Pineapple, Musk',             tagline: 'Tropical freshness at altitude.' },
+  'Eau de Musk':        { notes: 'White Musk, Iris, Rose',                            tagline: 'Pure, clean, and beautifully subtle.' },
+  'Exki Flower':        { notes: 'Jasmine, Gardenia, Musk, Rose',                     tagline: 'A garden in full bloom.' },
+  'Exki Peony':         { notes: 'Peony, Red Fruits, Rose, Apricot',                  tagline: 'Delicate and feminine — pure romance.' },
+  'Blooming Night':     { notes: 'Orange Flower, Jasmine, Vanilla',                   tagline: 'Sensual florals made for after dark.' },
+  'Forever Blooming':   { notes: 'Gardenia, Iris, Vanilla, Tuberose',                 tagline: 'Rich, creamy florals that last.' },
+  'Simply Love':        { notes: 'Magnolia, Rose, Peach, Gardenia, Musk',             tagline: 'Soft and dreamy — love in bloom.' },
+  'Simply Chic':        { notes: 'Rose, Patchouli, Sandal, Peach',                    tagline: 'Effortlessly polished, day to night.' },
+  'Blooming Gardenia':  { notes: 'Gardenia, Fig, Sandalwood',                         tagline: 'White gardenia over warm sandalwood.' },
+  'Cherry Sorbet':      { notes: 'Cherry, Vanilla, Plum, Musk',                       tagline: 'Sweet, playful, and irresistible.' },
+  'Mango Sorbet':       { notes: 'Mango, Raspberry, Vanilla',                         tagline: 'Tropical and carefree — pure happiness.' },
+  'Neige Sorbet':       { notes: 'Powder, White Musk, Iris, Musk',                    tagline: 'Soft and powdery, like fresh snow.' },
+  'Kiss Me Rouge':      { notes: 'Caramel, Honey, Blood Orange, Orange Flower',       tagline: 'Flirtatious and golden — kiss-worthy.' },
+  'Sweetheart':         { notes: 'Chocolate, Caramel, Rose, Patchouli',               tagline: 'Indulgent and romantic — dessert in a bottle.' },
+  'Sensational':        { notes: 'Honey, Vanilla, Gardenia, Sandal',                  tagline: 'Warm and captivating — effortlessly sensual.' },
+  'Kiss Me Noir':       { notes: 'Mandarin, Vanilla, Patchouli, Chinotto',            tagline: 'Sweet and mysterious — a dark romance.' },
+  'Royal Musk':         { notes: 'Musk, Amber, Orange Flower, Vanilla',               tagline: 'Clean, warm, and universally loved.' },
+  'Leather Arabesk':    { notes: 'Leather, Cinnamon, Amber, Musk',                    tagline: 'Confident, spiced, and deeply masculine.' },
+  'Intense Blend':      { notes: 'Iris, Amber, Lavender, Cedarwood',                  tagline: 'Structured elegance for the modern man.' },
+  'Oud Arabesk':        { notes: 'Oud, Cinnamon, Amber, Musk',                        tagline: 'Deep and bold — oud at its purest.' },
+  'Sahara Arabesk':     { notes: 'Oud, Amber, Leather, Tobacco',                      tagline: 'Rugged, smoky, and dangerously addictive.' },
+  'Orientalys Oud':     { notes: 'Oud, Citrus, Leather, Musk',                        tagline: 'Oud with a contemporary edge.' },
+  'Tobacco Arabesk':    { notes: 'Tobacco, Vanilla, Chocolate, Leather',               tagline: 'Dark, sweet, and irresistibly smooth.' },
+  'Royal Amber':        { notes: 'Amber, Grapefruit, Leather, Incense',                tagline: 'Noble amber with a citrus spark.' },
+  'Orientalys Leather': { notes: 'Leather, Saffron, Agarwood, Tobacco',               tagline: 'Saffron-kissed leather — bold and complex.' },
+  'Best Cup':           { notes: 'Lemon, Vetiver, Geranium, Sage',                     tagline: 'Clean and sharp — your morning in a bottle.' },
+  'Sport Champion':     { notes: 'Lemon, Lavender, Musk, Ginger',                     tagline: 'Fresh, active, and energizing.' },
+  'Blue Club':          { notes: 'Patchouli, Grapefruit, Lemon, Mint',                tagline: 'Cool and effortlessly clean.' },
+  'Maestro Cup':        { notes: 'Lavender, Lemon, Amber, Orange Flower',             tagline: 'Classic and refined — a compliment magnet.' },
+  'Victory Cup':        { notes: 'Grapefruit, Amber, Cedar',                           tagline: 'Bold citrus on a warm woody base.' },
+  'Exki Santal':        { notes: 'Sandal, Iris, Amber, Cardamom',                     tagline: 'Smooth sandalwood with a spiced heart.' },
+  'Exki Amber':         { notes: 'Amber, Patchouli, Lavender',                         tagline: 'Soft amber warmth — a subtle statement.' },
+  'Gentle Club':        { notes: 'Cinnamon, Black Pepper, Tobacco',                    tagline: 'Spiced and refined — quiet confidence.' },
+  'Orientalys Vanilla': { notes: 'Vanilla, Cinnamon, Sandalwood, Oak',                tagline: 'Rich vanilla, warm and sophisticated.' },
+  'Home Fashioned':     { notes: 'Leather, Patchouli, Musk, Cedar',                   tagline: 'Warm, woody, and lived-in comfort.' },
+  'Orientalys Tabac':   { notes: 'Sweet Tobacco, Honey, Amber, Smoke Wood',           tagline: 'Smoky-sweet and utterly unique.' },
+  'Exki Tabac':         { notes: 'Tobacco, Cacao, Vanilla, Wood',                      tagline: 'Smooth tobacco with a chocolate heart.' },
+};
+
+const occasionLabel = {
+  D: 'Great for everyday wear',
+  E: 'Perfect for evenings & special occasions',
+  B: 'Versatile — day to night'
+};
+
+function startQuiz() {
+  state.gender = null; state.family = null;
+  state.intensity = null; state.occasion = null;
+  renderProgress('q1', 1, 4);
+  showScreen('screen-q1');
+}
+
+function restartQuiz() {
+  showScreen('screen-splash');
+}
+
+function answer(key, value) {
+  state[key] = value;
+  if (key === 'gender') {
+    const isGift = value === 'G';
+    document.getElementById('q2-heading').textContent =
+      isGift ? 'What scent world do they love?' : 'What scent world speaks to you?';
+    renderProgress('q2', 2, isGift ? 2 : 4);
+    showScreen('screen-q2');
+  } else if (key === 'family') {
+    if (state.gender === 'G') {
+      showResults();
+    } else {
+      renderProgress('q3', 3, 4);
+      showScreen('screen-q3');
+    }
+  } else if (key === 'intensity') {
+    renderProgress('q4', 4, 4);
+    showScreen('screen-q4');
+  } else if (key === 'occasion') {
+    showResults();
+  }
+}
+
+function goBack(screen) {
+  const isGift = state.gender === 'G';
+  if (screen === 2) {
+    renderProgress('q1', 1, 4);
+    showScreen('screen-q1');
+  } else if (screen === 3) {
+    renderProgress('q2', 2, isGift ? 2 : 4);
+    showScreen('screen-q2');
+  } else if (screen === 4) {
+    renderProgress('q3', 3, 4);
+    showScreen('screen-q3');
+  }
+}
+
+function renderProgress(screenId, currentStep, total) {
+  const container = document.getElementById('progress-' + screenId);
+  if (!container) return;
+  container.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const dot = document.createElement('div');
+    if (i < currentStep)       dot.className = 'dot filled';
+    else if (i === currentStep) dot.className = 'dot current';
+    else                        dot.className = 'dot';
+    container.appendChild(dot);
+  }
+}
+
+function showResults() {
+  const isGift = state.gender === 'G';
+  const matches = isGift
+    ? recommendations.G[state.family]
+    : recommendations[state.gender][state.family][state.intensity];
+
+  document.getElementById('result-heading').textContent =
+    isGift ? 'Perfect gift matches' : 'Your top matches';
+  document.getElementById('result-subtitle').textContent = isGift
+    ? "They'll love any of these — come find us at the booth to try them."
+    : "Come find us at the booth — we'd love for you to try these.";
+
+  const container = document.getElementById('result-cards');
+  container.innerHTML = '';
+  ['Match 1', 'Match 2', 'Match 3'].forEach((label, i) => {
+    const name = matches[i];
+    const p = products[name] || { notes: '', tagline: '' };
+    const hintHTML = (i === 0 && !isGift && state.occasion)
+      ? `<span class="occasion-hint">${occasionLabel[state.occasion]}</span>` : '';
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.innerHTML = `
+      <div class="result-card-num">${label}</div>
+      <div class="result-card-name">${name}</div>
+      <div class="result-card-tagline">${p.tagline}</div>
+      <span class="notes-pill">${p.notes}</span>
+      ${hintHTML}`;
+    container.appendChild(card);
+  });
+
+  state.matches = matches;
+
+  showScreen('screen-result');
+}
+
+function showEmailCapture() {
+  showScreen('screen-email');
+}
+
+async function handleSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Saving…';
+  btn.disabled = true;
+
+  const gMap = { W: 'Woman', M: 'Man', G: 'Gift' };
+  const fMap = { R: 'Rich & Smoky', F: 'Fresh & Clean', FL: 'Floral & Romantic', S: 'Sweet & Warm' };
+  const iMap = { Su: 'Subtle', Bo: 'Statement', Ba: 'Balanced' };
+  const oMap = { D: 'Day', E: 'Evening', B: 'Both' };
+
+  const params = new URLSearchParams({
+    name:      document.getElementById('input-name').value.trim(),
+    email:     document.getElementById('input-email').value.trim(),
+    who:       gMap[state.gender]    || '',
+    family:    fMap[state.family]    || '',
+    intensity: iMap[state.intensity] || '',
+    occasion:  oMap[state.occasion]  || '',
+    matches:   state.matches.join(', ')
+  });
+
+  // Fire-and-forget via no-cors (Google Apps Script requirement)
+  // We show the thank you screen immediately — data saves in the background
+  try {
+    fetch(SHEET_URL + '?' + params.toString(), { method: 'GET', mode: 'no-cors' });
+  } catch (_) {}
+
+  showScreen('screen-thankyou');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
